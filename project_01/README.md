@@ -31,4 +31,4 @@ sudo python3 drink_display.py   # OLED
 - Hold Button 3 for 1 s: settings. Button 1 = minus, Button 2 = plus,
   Button 3 = next item / save (ratio, volume, mode).
 
-Build photos and parts list: <Hackster.io link>
+Build photos and parts list: https://www.hackster.io/tori301/edes301-drink-dispenser-c23433 
