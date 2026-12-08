@@ -195,7 +195,7 @@ class PumpController():
 if __name__ == '__main__':
     # Hardware test + calibration: each pump runs for 10 s.
     # Catch the output in a measuring cup.  ml collected / 10 = ml per second.
-    controller = PumpController("P2_02", "P2_08")
+    controller = PumpController("P2_2", "P2_8")
 
     try:
         for i in range(2):

@@ -109,7 +109,7 @@ class CupSensor(PUSH_BUTTON.DebouncedInput):
 
 if __name__ == '__main__':
     # Hardware test: block / clear the beam and watch the output.
-    sensor = CupSensor("P2_03")
+    sensor = CupSensor("P2_3")
 
     try:
         while True:

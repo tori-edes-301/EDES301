@@ -115,7 +115,12 @@ class PushButton(DebouncedInput):
 
     def __init__(self, pin, debounce_s=DEFAULT_DEBOUNCE_S):
         """ Initialize the pin (internal pull-up) and variables """
-        GPIO.setup(pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+        try:
+            GPIO.setup(pin, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+        except SystemError:
+            # Library could not set the pull-up itself.  setup_pins.sh sets it
+            # with config-pin (gpio_pu), so a plain input is fine here.
+            GPIO.setup(pin, GPIO.IN)
         super().__init__(pin, debounce_s)
 
     # End def
@@ -169,7 +174,7 @@ class PushButton(DebouncedInput):
 
 if __name__ == '__main__':
     # Hardware test: press the three buttons and watch the output.
-    buttons = [PushButton("P2_06"), PushButton("P2_04"), PushButton("P2_10")]
+    buttons = [PushButton("P2_6"), PushButton("P2_4"), PushButton("P2_10")]
 
     try:
         while True:

@@ -81,6 +81,9 @@ STATE_DONE         = "DONE"
 
 SETTING_ITEMS      = ("RATIO", "VOLUME", "MODE")
 
+# Set to False to ignore the IR sensor (pumps then run with no cup check!)
+USE_CUP_SENSOR     = False
+
 LOOP_PERIOD_S      = 0.02
 LONG_PRESS_S       = 1.0      # Hold button 3 this long to open settings
 MAX_MANUAL_SECONDS = 10.0     # Failsafe: hold-to-pump buttons cut off after this
@@ -90,8 +93,8 @@ ROULETTE_MIN_PCT   = 10       # Roulette: drink A is randomly 10..90 %
 ROULETTE_MAX_PCT   = 90
 
 # Calibrate with "sudo python3 pump.py": ml collected in 10 s / 10
-PUMP1_ML_PER_SEC   = 5.0
-PUMP2_ML_PER_SEC   = 5.0
+PUMP1_ML_PER_SEC   = 15.0
+PUMP2_ML_PER_SEC   = 15.0
 
 # ------------------------------------------------------------------------
 # Functions / Classes
@@ -116,11 +119,11 @@ class DrinkDispenser():
     result_text    = ""
     done_until     = 0.0
 
-    def __init__(self, button1="P2_06", button2="P2_04", button3="P2_10",
-                       beam="P2_03", beam_broken_level=0,
-                       pump1="P2_02", pump2="P2_08",
+    def __init__(self, button1="P2_6", button2="P2_4", button3="P2_10",
+                       beam="P2_3", beam_broken_level=0,
+                       pump1="P2_2", pump2="P2_8",
                        i2c_bus=2, i2c_address=0x3C,
-                       debug=False):
+                       use_cup_sensor=USE_CUP_SENSOR, debug=False):
         """ Initialize variables and set up the hardware """
 
         self.button1  = PUSH_BUTTON.PushButton(button1)
@@ -131,6 +134,7 @@ class DrinkDispenser():
         self.display  = DISPLAY.DrinkDisplay(i2c_bus, i2c_address, debug=debug)
         self.settings = SETTINGS.Settings()
         self.debug    = debug
+        self.use_cup_sensor = use_cup_sensor
 
         self._setup()
 
@@ -147,13 +151,20 @@ class DrinkDispenser():
     # End def
 
 
+    def _cup_present(self):
+        """True if a cup is in the beam (always True when the sensor is disabled)."""
+        return self.cup.cup_present or not self.use_cup_sensor
+
+    # End def
+
+
     # ---------------------------------------------------------------- IDLE
 
     def _do_idle(self):
         """Idle: manual pumps on buttons 1 / 2, dispense / settings on button 3."""
         s = self.settings
 
-        if not self.cup.cup_present:
+        if not self._cup_present():
             self.display.show("Place cup in beam", "",
                               "Mix: {0}% A / {1}% B".format(s.ratio_a_pct, s.ratio_b_pct),
                               "{0}ml {1}".format(s.total_ml, s.mode),
@@ -294,7 +305,7 @@ class DrinkDispenser():
 
     def _safety_check(self):
         """No cup -> everything off immediately."""
-        if not self.cup.cup_present and self.state in (STATE_IDLE, STATE_DISPENSING):
+        if not self._cup_present() and self.state in (STATE_IDLE, STATE_DISPENSING):
             if self.pumps.any_on():
                 self.pumps.stop_all()
                 self.message = "Cup removed!"
