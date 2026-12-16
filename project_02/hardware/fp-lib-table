@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "project_02") (type "KiCad") (uri "/Users/toribarrera/Downloads/combo_lock_library/project_02.pretty") (options "") (descr ""))
+)
